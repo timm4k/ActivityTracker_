@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project name="ActivityTracker" default="dist" basedir=".">
+
+  <property name="src.dir"      value="src"/>
+  <property name="resources.dir" value="resources"/>
+  <property name="lib.dir"      value="lib"/>
+  <property name="build.dir"    value="build"/>
+  <property name="classes.dir"  value="${build.dir}/classes"/>
+  <property name="dist.dir"     value="dist"/>
+  <property name="main.class"   value="com.activitytracker.Main"/>
+  <property name="jar.name"     value="ActivityTracker.jar"/>
+
+  <path id="lib.classpath">
+    <fileset dir="${lib.dir}" includes="**/*.jar"/>
+  </path>
+
+  <target name="clean">
+    <delete dir="${build.dir}"/>
+    <delete dir="${dist.dir}"/>
+  </target>
+
+  <target name="compile" depends="clean">
+    <mkdir dir="${classes.dir}"/>
+    <javac srcdir="${src.dir}"
+      destdir="${classes.dir}"
+      classpathref="lib.classpath"
+      encoding="UTF-8"
+      includeantruntime="false"
+      release="21"/>
+    <copy todir="${classes.dir}">
+      <fileset dir="${resources.dir}" includes="**/*"/>
+    </copy>
+  </target>
+
+  <target name="jar" depends="compile">
+    <mkdir dir="${dist.dir}"/>
+    <jar destfile="${dist.dir}/${jar.name}">
+      <fileset dir="${classes.dir}"/>
+      <zipgroupfileset dir="${lib.dir}" includes="**/*.jar"/>
+      <manifest>
+        <attribute name="Main-Class" value="${main.class}"/>
+      </manifest>
+    </jar>
+  </target>
+
+  <target name="dist" depends="jar">
+    <copy file="run.bat"      todir="${dist.dir}"/>
+    <copy file="run.sh"       todir="${dist.dir}"/>
+    <copy file="README.md"    todir="${dist.dir}"/>
+    <copy todir="${dist.dir}/resources">
+      <fileset dir="resources"/>
+    </copy>
+    <copy todir="${dist.dir}/sonarqube">
+      <fileset dir="sonarqube"/>
+    </copy>
+    <copy todir="${dist.dir}/db">
+      <fileset dir="db"/>
+    </copy>
+
+    <echo message="Готова папка: ${dist.dir}"/>
+    <echo message="Головний файл: ${dist.dir}/${jar.name}"/>
+    <echo message="Запуск: cd dist &amp; java -jar ${jar.name}"/>
+  </target>
+
+</project>
