@@ -9,12 +9,11 @@ public final class MenuRenderer {
 
   public static void printGuestMenu() {
     System.out.println(Ansi.purple("~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~"));
-    System.out.println(Ansi.purple("              ACTIVITYTRACKER"));
+    System.out.println(Ansi.purple("            ACTIVITYTRACKER"));
     System.out.println(Ansi.purple("~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~"));
     System.out.println();
     System.out.println(Ansi.yellow(" ➤ 1. Sign up"));
-    System.out.println(Ansi.yellow(" ➤ 2. Verify email"));
-    System.out.println(Ansi.yellow(" ➤ 3. Log in"));
+    System.out.println(Ansi.yellow(" ➤ 2. Log in"));
     System.out.println(Ansi.yellow(" ➤ 0. Exit"));
     System.out.println();
   }

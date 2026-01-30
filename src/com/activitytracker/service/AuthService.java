@@ -50,8 +50,13 @@ public final class AuthService {
     User user = new User(dto.getEmail(), passwordHash, Role.USER, false);
     users.create(user);
 
-    String code = Codes.numeric(6);
+    sendNewCode(user);
 
+    return user;
+  }
+
+  public void sendNewCode(User user) {
+    String code = Codes.numeric(6);
     EmailVerificationToken token = EmailVerificationToken.create(
         user.getId(),
         user.getEmail(),
@@ -65,11 +70,9 @@ public final class AuthService {
     String text = buildVerificationText(code, (int) VERIFY_TTL.toMinutes());
 
     email.sendHtml(user.getEmail(), subject, html, text);
-
-    return user;
   }
 
-  public void verifyEmail(String emailRaw, String codeRaw) {
+  public User verifyEmail(String emailRaw, String codeRaw) {
     VerifyEmail dto = new VerifyEmail(emailRaw, codeRaw);
 
     List<User> found = users.findWhere(u -> equalsEmail(u.getEmail(), dto.getEmail()));
@@ -79,7 +82,7 @@ public final class AuthService {
     User user = found.getFirst();
 
     if (user.isEmailVerified()) {
-      throw new ValidationException("Email already verified");
+      return user;
     }
 
     Instant now = Instant.now();
@@ -101,6 +104,8 @@ public final class AuthService {
 
     user.markEmailVerified();
     users.update(user);
+
+    return user;
   }
 
   public User logIn(String emailRaw, String passwordRaw) {

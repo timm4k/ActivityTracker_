@@ -17,66 +17,38 @@ public final class AuthUI {
     this.sc = sc;
   }
 
-  public void signUp() {
+  public User signUp() {
     AuthService auth = createAuthService();
 
     while (true) {
       System.out.println(Ansi.purple("\n=== Sign Up ==="));
-      System.out.println();
-
       String email = ConsoleUtils.readLine(sc, "Email: ");
       String password = ConsoleUtils.readLine(sc, "Password (min 8 chars): ");
 
       try {
-        auth.signUp(email, password);
+        User user = auth.signUp(email, password);
         repos.flushAll();
 
-        System.out.println();
-        System.out.println(Ansi.green("✓ Registration successful"));
-        System.out.println();
-        System.out.println(Ansi.yellow("→ Check your email: " + email));
-        System.out.println(Ansi.yellow("→ Copy the 6-digit verification code"));
-        System.out.println(Ansi.yellow("→ Type 2 to verify your email"));
-        System.out.println();
-        System.out.println(Ansi.red("⚠ Code expires in 10 minutes"));
-        System.out.println();
-        ConsoleUtils.pause(sc);
-        return;
+        System.out.println(Ansi.yellow("\nVerification code sent to: " + email));
+
+        while (true) {
+          String code = ConsoleUtils.readLine(sc, "Enter 6-digit code: ");
+          try {
+            User verifiedUser = auth.verifyEmail(email, code);
+            repos.flushAll();
+            System.out.println(Ansi.green("✓ Email verified. Welcome"));
+            ConsoleUtils.pause(sc);
+            return verifiedUser;
+          } catch (ValidationException ex) {
+            System.out.println(Ansi.red("✗ " + ex.getMessage()));
+            String retry = ConsoleUtils.readLine(sc, "Retry code? (y/n): ");
+            if (!retry.equalsIgnoreCase("y")) break;
+          }
+        }
+        return null;
       } catch (ValidationException ex) {
         System.out.println(Ansi.red("✗ " + ex.getMessage()));
-        if (ConsoleUtils.shouldExit(sc)) {
-          return;
-        }
-      }
-    }
-  }
-
-  public void verifyEmail() {
-    AuthService auth = createAuthService();
-
-    while (true) {
-      System.out.println(Ansi.purple("\n=== Verify Email ==="));
-      System.out.println();
-
-      String email = ConsoleUtils.readLine(sc, "Email: ");
-      String code = ConsoleUtils.readLine(sc, "Verification code: ");
-
-      try {
-        auth.verifyEmail(email, code);
-        repos.flushAll();
-
-        System.out.println();
-        System.out.println(Ansi.green("✓ Email verified successfully"));
-        System.out.println();
-        System.out.println(Ansi.yellow("→ Type 3 to log in"));
-        System.out.println();
-        ConsoleUtils.pause(sc);
-        return;
-      } catch (ValidationException ex) {
-        System.out.println(Ansi.red("✗ " + ex.getMessage()));
-        if (ConsoleUtils.shouldExit(sc)) {
-          return;
-        }
+        if (ConsoleUtils.shouldExit(sc)) return null;
       }
     }
   }
@@ -86,28 +58,19 @@ public final class AuthUI {
 
     while (true) {
       System.out.println(Ansi.purple("\n=== Log In ==="));
-      System.out.println();
-
       String email = ConsoleUtils.readLine(sc, "Email: ");
       String password = ConsoleUtils.readLine(sc, "Password: ");
 
       try {
         User user = auth.logIn(email, password);
         repos.flushAll();
-
-        System.out.println();
         System.out.println(Ansi.green("✓ Logged in successfully"));
-        System.out.println();
-
         ConsoleUtils.pause(sc);
         ConsoleUtils.clearScreen();
-
         return user;
       } catch (ValidationException ex) {
         System.out.println(Ansi.red("✗ " + ex.getMessage()));
-        if (ConsoleUtils.shouldExit(sc)) {
-          return null;
-        }
+        if (ConsoleUtils.shouldExit(sc)) return null;
       }
     }
   }

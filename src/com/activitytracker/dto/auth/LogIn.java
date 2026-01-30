@@ -1,6 +1,7 @@
 package com.activitytracker.dto.auth;
 
 import com.activitytracker.validation.Validators;
+import java.util.Arrays;
 
 public final class LogIn {
 
@@ -18,5 +19,9 @@ public final class LogIn {
 
   public char[] getPassword() {
     return password.clone();
+  }
+
+  public void clear() {
+    Arrays.fill(password, '\0');
   }
 }

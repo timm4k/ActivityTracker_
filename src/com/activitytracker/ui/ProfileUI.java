@@ -43,7 +43,7 @@ public final class ProfileUI {
       repos.flushAll();
 
       System.out.println();
-      System.out.println(Ansi.green("✓ Profile updated successfully!"));
+      System.out.println(Ansi.green("✓ Profile updated successfully"));
       System.out.println();
       ConsoleUtils.pause(sc);
       return updated;

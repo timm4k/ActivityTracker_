@@ -59,9 +59,8 @@ public class App {
     String input = ConsoleUtils.readLine(sc, " > ").trim();
 
     switch (input) {
-      case "1" -> authUI.signUp();
-      case "2" -> authUI.verifyEmail();
-      case "3" -> currentUser = authUI.logIn();
+      case "1" -> currentUser = authUI.signUp();
+      case "2" -> currentUser = authUI.logIn();
       case "0" -> {
         return false;
       }
@@ -81,16 +80,12 @@ public class App {
       case "2" -> activityUI.listMyActivities(currentUser);
       case "3" -> activityUI.editActivity(currentUser);
       case "4" -> activityUI.deleteActivity(currentUser);
-
       case "5" -> sessionUI.startSession(currentUser);
       case "6" -> sessionUI.finishSession(currentUser);
       case "7" -> sessionUI.listMySessions(currentUser);
-
       case "8" -> sessionUI.showStatistics(currentUser);
       case "9" -> sessionUI.trackProductivity(currentUser);
-
       case "10" -> reportUI.showMenu(currentUser);
-
       case "11" -> {
         User updated = profileUI.editProfile(currentUser);
         if (updated != null) {
